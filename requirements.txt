@@ -1,0 +1,6 @@
+# Top-level requirements. Installs all service deps for local development.
+# Docker builds use per-service files directly; this file is a convenience for local dev, testing, and IDE support.
+
+-r src/app/requirements.txt
+-r src/synthetic/requirements.txt
+-r src/ingestion/requirements.txt
