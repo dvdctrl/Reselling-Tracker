@@ -31,3 +31,48 @@ Made a non-root user (app) in app container in case of any vulnerabilities.
 
 Day 1 complete 
 working local stack: both postgress and FastApi app stub working on the compose network with reachable endpoints.
+
+## 27/07/2026 flat listing model and normalization for the common layer
+**Decision**
+Flat listing model. both data sources (ebay and synthetic) land in a single model. The flat model does not foreclose a later split: adding a product_id foreign key later is an additive change that does not require migrating existing data.
+
+**Consequences**
+Simpler schema and faster to build.
+
+**DEcision**
+Natural key: (source, source_item_id, observed_at)
+No UUIDs used becuase source is part of the key. multi-region writers do not need to coordinate ID generation across regions to avoid collisions.
+
+**Consequences**
+- Multi-region writers do not need to coordinate ID generation.
+- If we ever need source-independent identity, a UUID can be added as a secondary identifier without changing the primary key.
+
+**Decision** 
+prices are stored as decimal. Currency conversion is deferred to query time as floats cannot exactly represent base-10 fractions
+
+**Consequences**
+- Financial arithmetic is exact throughout the pipeline.
+- Filtering by currency is the default expected pattern in the API layer.
+
+**Decision**
+All datetime fields are validated at the model boundary and rejected if naive. Aware datetimes are normalized to UTC on ingestion.
+
+**Consequences** 
+- Correct ordering across regions is guaranteed by construction.
+
+**Decision** 
+Validation failures at the ingestion boundary do not raise. They produce a DeadLetter capturing the raw payload plus the Pydantic error. Ingesters return a NormalizationResult containing both ok and failed lists.
+
+**Consequences**
+- The 'NormalizationResult.failure_rate' property is exposed for future alerting on schema drift.
+- Non-ValidationError exceptions still propagate. Only Pydantic validation failures are quarantined.
+
+**Decision** 
+A pytest-based test suite lives at tests/, mirroring the src/ directory structure. Test files span model validation, normalization behaviour, and json roundtrip serialization.
+
+**Consequences**
+- Any regression to the normalization layer surfaces immediately during local development.
+- Test files add roughly 500 lines of code that must be maintained alongside production changes.
+
+Day 2 complete 
+49 tests passing, contract verified end-to-end. 

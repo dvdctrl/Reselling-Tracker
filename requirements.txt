@@ -4,3 +4,5 @@
 -r src/app/requirements.txt
 -r src/synthetic/requirements.txt
 -r src/ingestion/requirements.txt
+pytest>=8.0
+pytest-cov>=5.0

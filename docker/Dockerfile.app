@@ -13,11 +13,13 @@ RUN groupadd --system app && useradd --system --gid app --home /app app
 WORKDIR /app
 
 # dependencies
-COPY src/app/requirements.txt ./requirements.txt
+COPY requirements.txt ./
+COPY src/app/requirements.txt src/app/requirements.txt
+COPY src/synthetic/requirements.txt src/synthetic/requirements.txt
+COPY src/ingestion/requirements.txt src/ingestion/requirements.txt
 RUN pip install -r requirements.txt
 
-# app code
-COPY src/app/ ./
+COPY src/ ./src/
 
 
 # drop root privileges before running the app.
@@ -26,4 +28,4 @@ USER app
 EXPOSE 8000
 
 # uvicorn binds to 0.0.0.0 so the container is reachable from outside.
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--app-dir", "src"]

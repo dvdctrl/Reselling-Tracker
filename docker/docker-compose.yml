@@ -37,6 +37,11 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    volumes:
+      - ../src:/app/src
+      - ../tests:/app/tests
+      - ../pytest.ini:/app/pytest.ini
+
 
 volumes:
   postgres_data:

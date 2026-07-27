@@ -1,5 +1,4 @@
 # Python
-__pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
@@ -9,6 +8,7 @@ venv/
 # Environment / secrets
 .env
 .env.local
+!.env.example
 *.pem
 *.key
 
@@ -24,3 +24,10 @@ logs/
 project-scope/
 
 # Docker
+
+# pytest
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
